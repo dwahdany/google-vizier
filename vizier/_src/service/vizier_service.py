@@ -101,13 +101,20 @@ class VizierServicer(vizier_service_pb2_grpc.VizierServiceServicer):
 
     if database_url is None:
       self.datastore = ram_datastore.NestedDictRAMDataStore()
-    else:
+    elif database_url.startswith('sqlite'):
       engine = sqla.create_engine(
           database_url,
           connect_args={'check_same_thread': False},
           echo=False,  # Set True to log transactions for debugging.
           future=True,  # Backward compatibility with sqlalchemy 1.4.
           poolclass=sqla.pool.StaticPool,
+      )
+      self.datastore = sql_datastore.SQLDataStore(engine)
+    else:
+      engine = sqla.create_engine(
+          database_url,
+          echo=False,  # Set True to log transactions for debugging.
+          future=True,  # Backward compatibility with sqlalchemy 1.4.
       )
       self.datastore = sql_datastore.SQLDataStore(engine)
 
